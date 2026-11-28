@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#3c483e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a211c" media="(prefers-color-scheme: dark)">
+<meta name="description" content="FxBit Prop Trading Calculator - ماشین حساب هوشمند مدیریت ریسک و پراپ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FxBit Prop">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>FxBit | ماشین حساب پراپ</title>
+<style>
+:root {
+  --navy: #3c483e;
+  --navy2: #4a584b;
+  --green: #aab7a5;
+  --green2: #e0e7dd;
+  --ink: #273129;
+  --muted: #748078;
+  --line: #e1e6e0;
+  --bg: #f3f5f2;
+  --card: #ffffff;
+  --white: #fff;
+  --red: #c84b55;
+  --amber: #b7791f;
+  --shadow: 0 12px 34px rgba(41, 53, 43, 0.08);
+  --top-grad: linear-gradient(135deg, #3c483e, #465348);
+  --input-bg: #fbfcfd;
+  --kpi-bg: #f5f8fa;
+  --table-th: #edf2f7;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --transition: 0.25s ease;
+}
+
+[data-theme="dark"] {
+  --navy: #aab7a5;
+  --navy2: #8a9785;
+  --green: #5a6b5c;
+  --green2: #3c483e;
+  --ink: #e8eee6;
+  --muted: #9aa89c;
+  --line: #3a453c;
+  --bg: #1a211c;
+  --card: #252d28;
+  --white: #252d28;
+  --red: #e06b74;
+  --amber: #d4a04a;
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  --top-grad: linear-gradient(135deg, #1f2922, #2a352c);
+  --input-bg: #1f2722;
+  --kpi-bg: #2a332c;
+  --table-th: #2f3a32;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Tahoma, "Vazirmatn", "Segoe UI", Arial, sans-serif;
+  line-height: 1.65;
+  min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: inherit; }
+
+/* Loading Screen */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #3f493e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+#loader.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#loader .loader-logo {
+  width: min(280px, 70vw);
+  height: auto;
+}
+#loader .loader-text {
+  color: #e0e7dd;
+  font-size: 13px;
+  margin-top: 18px;
+  letter-spacing: 1px;
+  opacity: 0.85;
+}
+
+/* Header */
+.top {
+  background: var(--top-grad);
+  color: white;
+  padding: 18px 16px 22px;
+  border-radius: 0 0 28px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.top::after {
+  content: "";
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  left: -80px;
+  bottom: -130px;
+}
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 14px;
+  position: relative;
+  z-index: 1;
+}
+.brandrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+}
+.logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+.brand-text { text-align: center; }
+.brandname {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+.brandtag {
+  font-size: 10px;
+  color: #d0d9cd;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+.top h1 {
+  font-size: 19px;
+  margin: 14px 0 4px;
+  text-align: center;
+}
+.top p {
+  font-size: 12px;
+  color: #c8d4c6;
+  margin: 0;
+  text-align: center;
+}
+.topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  gap: 8px;
+}
+.live {
+  font-size: 11px;
+  color: #eef2ed;
+  border: 1px solid rgba(220, 229, 218, 0.35);
+  border-radius: 30px;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #7dcea0;
+  border-radius: 50%;
+  animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+/* Theme toggle */
+.theme-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  transition: background var(--transition);
+}
+.theme-btn:hover { background: rgba(255,255,255,0.22); }
+
+/* Nav */
+nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 16px 0 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  border-radius: 30px;
+  padding: 9px 15px;
+  font-size: 12px;
+  transition: all var(--transition);
+}
+nav button.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+[data-theme="dark"] nav button.active {
+  color: #1a211c;
+  background: var(--navy);
+}
+
+main { padding: 8px 0 40px; }
+.panel { display: none; animation: fadeIn 0.3s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: var(--shadow);
+  transition: background var(--transition), border-color var(--transition);
+}
+.cardhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+h2 {
+  font-size: 15px;
+  color: var(--navy);
+  margin: 0;
+}
+h3 {
+  font-size: 13px;
+  color: var(--navy);
+  margin: 0 0 8px;
+}
+.sub { font-size: 11px; color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.field { min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
+input, select {
+  width: 100%;
+  min-width: 0;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 12px;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+input:focus, select:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(60, 72, 62, 0.15);
+}
+.hint { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+/* Buttons */
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: bold;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.primary {
+  background: var(--navy);
+  color: #fff;
+}
+[data-theme="dark"] .primary {
+  color: #1a211c;
+}
+.lime {
+  background: var(--green);
+  color: #273129;
+}
+[data-theme="dark"] .lime {
+  background: #5a6b5c;
+  color: #e8eee6;
+}
+.soft {
+  background: var(--kpi-bg);
+  color: var(--navy);
+  border: 1px solid var(--line);
+}
+.danger {
+  background: rgba(200, 75, 85, 0.12);
+  color: var(--red);
+}
+.wide { width: 100%; margin-top: 12px; }
+.btnrow { display: flex; gap: 8px; margin-top: 8px; }
+.btnrow > * { flex: 1; }
+
+/* KPIs */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.kpi {
+  background: var(--kpi-bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.kpi small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.kpi strong {
+  display: block;
+  color: var(--navy);
+  font-size: 18px;
+  direction: ltr;
+  text-align: right;
+  margin-top: 2px;
+}
+.kpi.green { background: rgba(84, 117, 28, 0.12); }
+.kpi.green strong { color: #6a9428; }
+[data-theme="dark"] .kpi.green { background: rgba(125, 206, 160, 0.12); }
+[data-theme="dark"] .kpi.green strong { color: #7dcea0; }
+
+/* Tags */
+.tag {
+  font-size: 10px;
+  border-radius: 30px;
+  padding: 4px 10px;
+  background: var(--kpi-bg);
+  color: var(--muted);
+}
+.tag.ok { background: rgba(84, 117, 28, 0.15); color: #54751c; }
+.tag.warn { background: rgba(183, 121, 31, 0.15); color: #946315; }
+.tag.bad { background: rgba(200, 75, 85, 0.15); color: #b33843; }
+[data-theme="dark"] .tag.ok { color: #7dcea0; }
+[data-theme="dark"] .tag.warn { color: #d4a04a; }
+[data-theme="dark"] .tag.bad { color: #e06b74; }
+
+.rulebox {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--kpi-bg);
+  margin-top: 10px;
+}
+.rulebox p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+.tablewrap { overflow: auto; border-radius: var(--radius-sm); }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 540px;
+  font-size: 12px;
+}
+td, th {
+  border: 1px solid var(--line);
+  padding: 9px;
+  text-align: center;
+}
+th {
+  background: var(--table-th);
+  color: var(--navy);
+}
+tr:nth-child(even) td { background: var(--kpi-bg); }
+
+.method {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 10px 0;
+}
+.methodtitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--navy);
+}
+
+canvas {
+  width: 100%;
+  height: 220px;
+  display: block;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(183, 121, 31, 0.12);
+  color: #815817;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.goodalert {
+  background: rgba(84, 117, 28, 0.12);
+  color: #4c6d1c;
+}
+.badalert {
+  background: rgba(200, 75, 85, 0.12);
+  color: #a33c45;
+}
+[data-theme="dark"] .alert { color: #d4a04a; }
+[data-theme="dark"] .goodalert { color: #7dcea0; }
+[data-theme="dark"] .badalert { color: #e06b74; }
+
+.account {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin: 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.account b { font-size: 13px; }
+.account small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.muted { color: var(--muted); }
+.empty {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
+}
+.foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 18px 0 28px;
+}
+
+/* Install banner */
+#installBanner {
+  display: none;
+  position: fixed;
+  bottom: 16px;
+  left: 14px;
+  right: 14px;
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+  align-items: center;
+  gap: 12px;
+}
+#installBanner.show { display: flex; }
+#installBanner p { flex: 1; font-size: 13px; }
+#installBanner .btn { padding: 8px 14px; font-size: 12px; }
+
+@media (min-width: 620px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .top h1 { font-size: 22px; }
+}
+
+@media print {
+  body { background: #fff; }
+  .top { border-radius: 0; }
+  .no-print, nav, #loader, #installBanner, .theme-btn { display: none !important; }
+  .panel { display: none !important; }
+  #report.panel { display: block !important; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .wrap { max-width: none; }
+  .foot { display: none; }
+}
+</style>
+</head>
+<body>
+<!-- Animated Loading -->
+<div id="loader">
+  <div class="loader-logo">
+    <!-- Animated logo will be loaded from f-animated-logo.svg via object or inline simplified -->
+    <img src="f-animated-logo.svg" alt="FxBit Loading" style="width:100%;max-width:280px;height:auto;" />
+  </div>
+  <div class="loader-text">در حال بارگذاری FxBit...</div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <img src="icon.svg" alt="FxBit" class="logo" width="52" height="52">
+      <div class="brand-text">
+        <div class="brandname">FxBit</div>
+        <div class="brandtag">PROP LAB</div>
+      </div>
+      <button class="theme-btn no-print" id="themeToggle" title="تغییر تم" aria-label="تغییر تم">🌙</button>
+    </div>
+    <h1>ماشین حساب هوشمند پراپ</h1>
+    <p>مدیریت ریسک، تحلیل عملکرد و شبیه‌سازی مسیر قبولی</p>
+    <div class="topline">
+      <span class="sub" style="color:#c8d4c6">نسخه حرفه‌ای وب‌اپ</span>
+      <span class="live">آماده تحلیل</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="no-print">
+    <button class="active" data-tab="calc">ماشین حساب</button>
+    <button data-tab="report">گزارش و نمودار</button>
+    <button data-tab="accounts">حساب‌های ذخیره‌شده</button>
+    <button data-tab="guide">راهنما</button>
+  </nav>
+
+  <main>
+    <section id="calc" class="panel active">
+      <div class="card">
+        <div class="cardhead"><h2>۱. مشخصات حساب و استراتژی</h2><span class="tag">ورودی‌ها</span></div>
+        <div class="grid">
+          <div class="field"><label>نام حساب / شرکت پراپ</label><input id="accountName" value="حساب اصلی FXBIT" maxlength="35"></div>
+          <div class="field"><label>موجودی اولیه (دلار)</label><input id="balance" type="number" value="50000" min="1" step="any"></div>
+          <div class="field"><label>ریسک هر معامله (%)</label><input id="risk" type="number" value="0.5" min=".01" step="any"></div>
+          <div class="field"><label>وین‌ریت (%)</label><input id="win" type="number" value="65" min="0" max="100" step="any"></div>
+          <div class="field"><label>معاملات روزانه</label><input id="dailyTrades" type="number" value="3" min="1" step="1"></div>
+          <div class="field"><label>حداکثر روز معاملاتی هر مرحله</label><input id="maxDays" type="number" value="30" min="1" step="1"></div>
+          <div class="field"><label>تارگت مرحله اول (%)</label><input id="target1" type="number" value="10" min=".01" step="any"></div>
+          <div class="field"><label>تارگت مرحله دوم (%)</label><input id="target2" type="number" value="5" min=".01" step="any"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h2>۲. قوانین پراپ و دراودان</h2><span class="tag warn">قابل تنظیم</span></div>
+        <div class="grid">
+          <div class="field full"><label>الگوی قوانین</label>
+            <select id="preset">
+              <option value="custom">سفارشی / تنظیم دستی</option>
+              <option value="fixed">دراودان ثابت (Fixed)</option>
+              <option value="trailing">دراودان شناور (Trailing)</option>
+            </select>
+          </div>
+          <div class="field"><label>حد ضرر روزانه (%)</label><input id="dailyLoss" type="number" value="5" min=".01" step="any"></div>
+          <div class="field"><label>حداکثر افت کل (%)</label><input id="maxLoss" type="number" value="10" min=".01" step="any"></div>
+          <div class="field"><label>بافر هشدار از حد روزانه (%)</label><input id="buffer" type="number" value="20" min="0" max="99" step="any"></div>
+          <div class="field"><label>مبنای دراودان روزانه</label>
+            <select id="dailyBasis">
+              <option value="start">موجودی ابتدای روز</option>
+              <option value="initial">موجودی اولیه مرحله</option>
+            </select>
+          </div>
+          <div class="field"><label>مدل دراودان کل</label>
+            <select id="ddMode">
+              <option value="static">ثابت از موجودی اولیه</option>
+              <option value="trailing">شناور بر اساس بیشترین موجودی</option>
+            </select>
+          </div>
+          <div class="field"><label>بافر هشدار افت کل (%)</label><input id="maxBuffer" type="number" value="20" min="0" max="99" step="any"></div>
+        </div>
+        <div class="rulebox">
+          <b style="font-size:12px">مهم:</b>
+          <p>پیش‌تنظیم‌ها فقط نوع محاسبه را تغییر می‌دهند و درصدها را از قوانین شرکت خاصی کپی نمی‌کنند. مقادیر دقیق را مطابق قرارداد پراپ خود وارد کنید.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h2>۳. حد سود و شبیه‌سازی</h2><span class="tag">TP / Monte Carlo</span></div>
+        <div class="grid">
+          <div class="field"><label>ضریب TP1 (R)</label><input id="tp1" type="number" value="1" min=".01" step="any"></div>
+          <div class="field"><label>ضریب TP2 (R)</label><input id="tp2" type="number" value="2" min=".01" step="any"></div>
+          <div class="field"><label>درصد خروج در TP1</label><input id="split" type="number" value="50" min="0" max="100" step="any"></div>
+          <div class="field"><label>تعداد مسیر شبیه‌سازی</label>
+            <select id="paths">
+              <option value="2000">۲٬۰۰۰ سریع</option>
+              <option value="5000" selected>۵٬۰۰۰ پیشنهادی</option>
+              <option value="10000">۱۰٬۰۰۰ دقیق‌تر</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn primary wide" id="run">تحلیل و ساخت گزارش</button>
+        <div class="btnrow no-print">
+          <button class="btn lime" id="saveAccount">ذخیره این حساب</button>
+          <button class="btn soft" id="reset">بازنشانی</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="panel">
+      <div id="reportContent">
+        <div class="card empty">ابتدا اطلاعات حساب را وارد و تحلیل را اجرا کنید.</div>
+      </div>
+    </section>
+
+    <section id="accounts" class="panel">
+      <div class="card">
+        <div class="cardhead"><h2>حساب‌های ذخیره‌شده</h2><span class="tag">روی همین دستگاه</span></div>
+        <div id="accountList" class="empty">هنوز حسابی ذخیره نشده است.</div>
+        <div class="sub">اطلاعات در حافظه مرورگر همین گوشی ذخیره می‌شود و به سرور ارسال نمی‌شود.</div>
+      </div>
+      <div class="card">
+        <h2>مقایسه حساب‌ها</h2>
+        <div id="compare" class="empty">برای مقایسه، حداقل دو حساب ذخیره کنید.</div>
+      </div>
+    </section>
+
+    <section id="guide" class="panel">
+      <div class="card">
+        <h2>راهنمای استفاده</h2>
+        <p class="sub" style="margin-top:10px">این ابزار با شبیه‌سازی مونت‌کارلو، احتمال قبولی در چالش پراپ را بر اساس ریسک، وین‌ریت و قوانین دراودان تخمین می‌زند.</p>
+        <h3 style="margin-top:16px">ورودی‌های کلیدی</h3>
+        <p class="sub">موجودی، ریسک هر معامله، وین‌ریت و تعداد معاملات روزانه را مطابق سبک واقعی خود وارد کنید. تارگت‌های مرحله اول و دوم را از قوانین شرکت پراپ بردارید.</p>
+        <h3 style="margin-top:14px">قوانین دراودان</h3>
+        <p class="sub">حد ضرر روزانه و حداکثر افت کل را دقیق وارد کنید. مدل ثابت یا شناور را مطابق قرارداد انتخاب کنید.</p>
+        <h3 style="margin-top:14px">ضریب ریسک به ریوارد</h3>
+        <p class="sub">اگر از دو تارگت استفاده می‌کنید، درصد خروج در TP1 را مشخص کنید. میانگین ریوارد مؤثر از ترکیب TP1 و TP2 به دست می‌آید؛ فرض می‌شود مشخصات آماری در دو مرحله یکسان بماند.</p>
+        <h3 style="margin-top:14px">نمودار رشد و افت</h3>
+        <p class="sub">نمودار نمونه، یک مسیر تصادفی از معاملات را نشان می‌دهد، نه پیش‌بینی قطعی بازار. با هر بار اجرا مسیر متفاوتی ممکن است تولید شود.</p>
+        <h3 style="margin-top:14px">خروجی PDF</h3>
+        <p class="sub">از دکمه «چاپ / ذخیره PDF» در گزارش استفاده کنید و در پنجره چاپ اندروید یا دسکتاپ، Save as PDF را انتخاب کنید.</p>
+        <div class="alert">این ابزار آموزشی و آماری است؛ نتیجه واقعی می‌تواند به‌دلیل کارمزد، اسلیپیج، ترتیب معاملات، قوانین Equity/Balance، اخبار و تغییر عملکرد با شبیه‌سازی تفاوت داشته باشد.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="foot">© FxBit · PROP LAB · ساخته‌شده برای تحلیل و مدیریت ریسک</div>
+</div>
+
+<!-- Install Prompt -->
+<div id="installBanner">
+  <p>برای دسترسی سریع‌تر، اپ را به صفحه اصلی اضافه کنید</p>
+  <button class="btn primary" id="installBtn">نصب</button>
+  <button class="btn soft" id="dismissInstall">بعداً</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), inputIds=['accountName','balance','risk','win','dailyTrades','maxDays','target1','target2','dailyLoss','maxLoss','buffer','dailyBasis','ddMode','maxBuffer','tp1','tp2','split','paths'];
+let lastReport='',lastData=null;
+
+/* Theme */
+(function(){
+  const saved = localStorage.getItem('fxbit-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+  $('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+  $('themeToggle').onclick = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('fxbit-theme', next);
+    $('themeToggle').textContent = next === 'dark' ? '☀️' : '🌙';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.content = next === 'dark' ? '#1a211c' : '#3c483e';
+  };
+})();
+
+/* Loader */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = $('loader');
+    if(loader) loader.classList.add('hide');
+  }, 1600);
+});
+
+/* Tabs */
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = $(btn.dataset.tab);
+    if(tab) tab.classList.add('active');
+  };
+});
+
+function read(){
+  let c={};
+  inputIds.forEach(k=>c[k]=['accountName','dailyBasis','ddMode','preset'].includes(k)?$(k)?.value:$(k)?$(k).value:'');
+  ['balance','risk','win','dailyTrades','maxDays','target1','target2','dailyLoss','maxLoss','buffer','maxBuffer','tp1','tp2','split','paths'].forEach(k=>c[k]=Number(c[k]));
+  c.accountName=$('accountName').value;
+  c.dailyBasis=$('dailyBasis').value;
+  c.ddMode=$('ddMode').value;
+  c.preset=$('preset').value;
+  return c;
+}
+function fmt(x,d=2){return Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d})}
+function validate(c){
+  let e=[];
+  if(!c.accountName.trim())e.push('نام حساب را وارد کنید.');
+  if(!(c.balance>0&&c.risk>0&&c.risk<=100))e.push('موجودی و ریسک را بررسی کنید.');
+  if(!(c.win>=0&&c.win<=100))e.push('وین‌ریت باید بین صفر تا ۱۰۰ باشد.');
+  ['dailyTrades','maxDays','target1','target2','dailyLoss','maxLoss','tp1','tp2'].forEach(k=>{if(!(c[k]>0))e.push('همه مقادیر اصلی باید مثبت باشند.')});
+  if(!(c.split>=0&&c.split<=100))e.push('درصد خروج TP1 باید بین صفر تا ۱۰۰ باشد.');
+  if(!(c.buffer>=0&&c.buffer<100&&c.maxBuffer>=0&&c.maxBuffer<100))e.push('درصد بافر باید از صفر تا کمتر از ۱۰۰ باشد.');
+  if(c.dailyLoss>=c.maxLoss)e.push('حد ضرر روزانه باید کمتر از حد افت کل باشد.');
+  return e;
+}
+function phaseSim(c,reward,target,paths,keepPath=false){
+  let pass=0,dailyFail=0,totalFail=0,timeout=0,sumPassDays=0,sumPassTrades=0,sumTrades=0,example=[];
+  const riskCash=c.balance*c.risk/100,goal=c.balance*(1+target/100),dailyLimit=c.balance*c.dailyLoss/100;
+  for(let p=0;p<paths;p++){
+    let eq=c.balance,peak=eq,day=0,done=false,trades=0,path=[];
+    while(day<c.maxDays&&!done){
+      day++;let dayStart=eq,dayN=0;
+      while(dayN<c.dailyTrades&&!done){
+        let win=Math.random()<c.win/100;
+        eq+=win?riskCash*reward:-riskCash;
+        trades++;dayN++;peak=Math.max(peak,eq);
+        if(keepPath&&p===0)path.push(eq);
+        let dailyBase=c.dailyBasis==='start'?dayStart:c.balance;
+        let dailyFloor=dailyBase-dailyLimit;
+        let overallFloor=c.ddMode==='trailing'?peak-c.balance*c.maxLoss/100:c.balance*(1-c.maxLoss/100);
+        if(eq>=goal){pass++;sumPassDays+=day;sumPassTrades+=trades;done=true}
+        else if(eq<=dailyFloor){dailyFail++;done=true}
+        else if(eq<=overallFloor){totalFail++;done=true}
+      }
+    }
+    if(!done)timeout++;
+    sumTrades+=trades;
+    if(keepPath&&p===0)example=path;
+  }
+  return {pass:pass/paths*100,daily:dailyFail/paths*100,total:totalFail/paths*100,timeout:timeout/paths*100,avgDays:pass?sumPassDays/pass:null,avgTrades:pass?sumPassTrades/pass:null,allTrades:sumTrades/paths,path:example};
+}
+function draw(canvasId,values,balance){
+  const canvas=$(canvasId);if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,w,h);
+  if(!values||!values.length)return;
+  const min=Math.min(...values,balance*(1-0.12)),max=Math.max(...values,balance*1.15);
+  const pad=20;
+  const x=i=>(pad+(w-pad*2)*i/(values.length-1||1));
+  const y=v=>h-pad-(h-pad*2)*(v-min)/(max-min||1);
+  // grid
+  ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#e1e6e0';
+  ctx.lineWidth=1;
+  for(let i=0;i<5;i++){const yy=pad+(h-pad*2)*i/4;ctx.beginPath();ctx.moveTo(pad,yy);ctx.lineTo(w-pad,yy);ctx.stroke()}
+  // line
+  ctx.beginPath();
+  ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--navy').trim()||'#3c483e';
+  ctx.lineWidth=2.2;
+  values.forEach((v,i)=>{const xx=x(i),yy=y(v);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});
+  ctx.stroke();
+  // start line
+  ctx.setLineDash([4,4]);
+  ctx.strokeStyle='#999';
+  ctx.beginPath();ctx.moveTo(pad,y(balance));ctx.lineTo(w-pad,y(balance));ctx.stroke();
+  ctx.setLineDash([]);
+}
+function analyze(){
+  const c=read();
+  const errs=validate(c);
+  if(errs.length){alert(errs.join('\n'));return}
+  const reward=c.tp1*(c.split/100)+c.tp2*(1-c.split/100);
+  const paths=c.paths||5000;
+  const p1=phaseSim(c,reward,c.target1,paths,true);
+  const p2=phaseSim(c,reward,c.target2,paths);
+  const overallPass=p1.pass*p2.pass/100;
+  lastData={c,reward,p1,p2,overallPass};
+  const html=`
+  <div class="card">
+    <div class="cardhead"><h2>نتیجه تحلیل — ${c.accountName}</h2><span class="tag ok">Monte Carlo</span></div>
+    <div class="kpis">
+      <div class="kpi green"><small>احتمال قبولی کلی</small><strong>${fmt(overallPass,1)}%</strong></div>
+      <div class="kpi"><small>قبولی مرحله ۱</small><strong>${fmt(p1.pass,1)}%</strong></div>
+      <div class="kpi"><small>قبولی مرحله ۲</small><strong>${fmt(p2.pass,1)}%</strong></div>
+      <div class="kpi"><small>ریوارد مؤثر (R)</small><strong>${fmt(reward,2)}</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h2>جزئیات مرحله اول (تارگت ${c.target1}%)</h2></div>
+    <div class="kpis">
+      <div class="kpi"><small>شکست روزانه</small><strong>${fmt(p1.daily,1)}%</strong></div>
+      <div class="kpi"><small>شکست کل</small><strong>${fmt(p1.total,1)}%</strong></div>
+      <div class="kpi"><small>اتمام زمان</small><strong>${fmt(p1.timeout,1)}%</strong></div>
+      <div class="kpi"><small>میانگین روز قبولی</small><strong>${p1.avgDays?fmt(p1.avgDays,1):'—'}</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h2>جزئیات مرحله دوم (تارگت ${c.target2}%)</h2></div>
+    <div class="kpis">
+      <div class="kpi"><small>شکست روزانه</small><strong>${fmt(p2.daily,1)}%</strong></div>
+      <div class="kpi"><small>شکست کل</small><strong>${fmt(p2.total,1)}%</strong></div>
+      <div class="kpi"><small>اتمام زمان</small><strong>${fmt(p2.timeout,1)}%</strong></div>
+      <div class="kpi"><small>میانگین روز قبولی</small><strong>${p2.avgDays?fmt(p2.avgDays,1):'—'}</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h2>نمونه مسیر رشد حساب</h2><span class="tag">یک شبیه‌سازی تصادفی</span></div>
+    <canvas id="equityChart" height="220"></canvas>
+  </div>
+  <div class="card no-print">
+    <button class="btn primary wide" onclick="window.print()">چاپ / ذخیره PDF</button>
+  </div>`;
+  $('reportContent').innerHTML=html;
+  setTimeout(()=>draw('equityChart',p1.path,c.balance),50);
+  document.querySelector('[data-tab="report"]').click();
+}
+function store(){
+  const c=read();
+  if(!c.accountName.trim()){alert('نام حساب را وارد کنید.');return}
+  let list=JSON.parse(localStorage.getItem('fxbit-accounts')||'[]');
+  list=list.filter(a=>a.accountName!==c.accountName);
+  list.unshift({...c,savedAt:Date.now()});
+  if(list.length>12)list=list.slice(0,12);
+  localStorage.setItem('fxbit-accounts',JSON.stringify(list));
+  renderAccounts();
+  alert('حساب ذخیره شد.');
+}
+function loadAccount(name){
+  const list=JSON.parse(localStorage.getItem('fxbit-accounts')||'[]');
+  const a=list.find(x=>x.accountName===name);
+  if(!a)return;
+  inputIds.forEach(k=>{if($(k)&&a[k]!==undefined)$(k).value=a[k]});
+  document.querySelector('[data-tab="calc"]').click();
+}
+function deleteAccount(name){
+  if(!confirm('این حساب حذف شود؟'))return;
+  let list=JSON.parse(localStorage.getItem('fxbit-accounts')||'[]');
+  list=list.filter(a=>a.accountName!==name);
+  localStorage.setItem('fxbit-accounts',JSON.stringify(list));
+  renderAccounts();
+}
+function renderAccounts(){
+  const list=JSON.parse(localStorage.getItem('fxbit-accounts')||'[]');
+  const el=$('accountList');
+  if(!list.length){el.innerHTML='<div class="empty">هنوز حسابی ذخیره نشده است.</div>';$('compare').innerHTML='<div class="empty">برای مقایسه، حداقل دو حساب ذخیره کنید.</div>';return}
+  el.innerHTML=list.map(a=>`
+    <div class="account">
+      <div><b>${a.accountName}</b><small>موجودی ${fmt(a.balance,0)}$ · ریسک ${a.risk}% · وین ${a.win}%</small></div>
+      <div class="btnrow" style="flex:none;width:auto;gap:6px">
+        <button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="loadAccount('${a.accountName.replace(/'/g,"\\'")}')">بارگذاری</button>
+        <button class="btn danger" style="padding:6px 10px;font-size:11px" onclick="deleteAccount('${a.accountName.replace(/'/g,"\\'")}')">حذف</button>
+      </div>
+    </div>`).join('');
+  if(list.length>=2){
+    $('compare').innerHTML=`<div class="tablewrap"><table><thead><tr><th>حساب</th><th>موجودی</th><th>ریسک</th><th>وین‌ریت</th><th>تارگت ۱</th><th>حد روزانه</th></tr></thead><tbody>
+      ${list.map(a=>`<tr><td>${a.accountName}</td><td>${fmt(a.balance,0)}</td><td>${a.risk}%</td><td>${a.win}%</td><td>${a.target1}%</td><td>${a.dailyLoss}%</td></tr>`).join('')}
+    </tbody></table></div>`;
+  } else {
+    $('compare').innerHTML='<div class="empty">برای مقایسه، حداقل دو حساب ذخیره کنید.</div>';
+  }
+}
+
+$('preset').onchange=()=>{
+  const p=$('preset').value;
+  if(p==='fixed'){$('ddMode').value='static'}
+  if(p==='trailing'){$('ddMode').value='trailing'}
+};
+$('run').onclick=()=>{try{analyze()}catch(err){console.error(err);alert('در ساخت گزارش خطایی رخ داد. لطفاً مقادیر ورودی را بررسی و دوباره تلاش کنید.')}};
+$('saveAccount').onclick=store;
+$('reset').onclick=()=>{if(confirm('تمام فیلدها به مقادیر نمونه برگردند؟'))location.reload()};
+renderAccounts();
+
+/* PWA Install */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = $('installBanner');
+  if(banner && !localStorage.getItem('fxbit-install-dismissed')){
+    banner.classList.add('show');
+  }
+});
+$('installBtn')?.addEventListener('click', async () => {
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+  $('installBanner')?.classList.remove('show');
+});
+$('dismissInstall')?.addEventListener('click', () => {
+  localStorage.setItem('fxbit-install-dismissed', '1');
+  $('installBanner')?.classList.remove('show');
+});
+
+if('serviceWorker' in navigator && (location.protocol.startsWith('http') || location.hostname==='localhost')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
