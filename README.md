@@ -1,2 +1,17 @@
-# fxbit-prop-calculator
-FxBit Prop Trading Calculator - PWA web app with dark/light theme and animated logo
+# FxBit Prop Trading Calculator
+
+ماشین حساب هوشمند مدیریت ریسک و پراپ تریدینگ — نسخه PWA
+
+## ویژگی‌ها
+- لودینگ انیمیشن‌دار با لوگوی موشن
+- تم روشن و تاریک
+- قابل نصب روی موبایل و دسکتاپ (PWA)
+- شبیه‌سازی مونت‌کارلو برای احتمال قبولی چالش پراپ
+
+## دمو
+بعد از فعال کردن GitHub Pages از بخش Settings → Pages روی همین ریپو، اپ روی آدرس زیر در دسترس است:
+
+https://matmol2007.github.io/fxbit-prop-calculator/
+
+## اجرا محلی
+فایل `index.html` را با یک سرور محلی (مثلاً Live Server) باز کنید.
